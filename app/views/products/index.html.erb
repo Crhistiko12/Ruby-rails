@@ -1,0 +1,601 @@
+<% content_for :head do %>
+  <style>
+    :root {
+      --primary-color: #4a6fa5;
+      --secondary-color: #6b8cbc;
+      --accent-color: #ff6b6b;
+      --success-color: #28a745;
+      --warning-color: #ffc107;
+      --info-color: #17a2b8;
+      --border-radius: 12px;
+      --box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+      --glass-effect: rgba(255, 255, 255, 0.1);
+      --blur-effect: blur(10px);
+    }
+    
+    .products-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+      gap: 30px;
+      margin-top: 20px;
+    }
+    
+    .product-card {
+      background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%);
+      border-radius: var(--border-radius);
+      box-shadow: var(--box-shadow);
+      padding: 25px;
+      transition: all 0.3s ease;
+      display: flex;
+      flex-direction: column;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      backdrop-filter: var(--blur-effect);
+      position: relative;
+      overflow: hidden;
+    }
+    
+    .product-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+      background: linear-gradient(90deg, var(--primary-color), var(--secondary-color));
+    }
+    
+    .product-card:hover {
+      transform: translateY(-8px) scale(1.02);
+      box-shadow: 0 15px 35px rgba(0, 0, 0, 0.15);
+    }
+    
+    .product-image {
+      width: 100%;
+      height: 220px;
+      border-radius: var(--border-radius);
+      margin-bottom: 20px;
+      background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+    
+    .product-image img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: var(--border-radius);
+      transition: transform 0.3s ease;
+    }
+    
+    .product-card:hover .product-image img {
+      transform: scale(1.05);
+    }
+    
+    .product-badge {
+      position: absolute;
+      top: 15px;
+      right: 15px;
+      background: linear-gradient(135deg, var(--success-color), #20c997);
+      color: white;
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-size: 0.75rem;
+      font-weight: bold;
+      box-shadow: 0 4px 15px rgba(40, 167, 69, 0.3);
+    }
+    
+    .product-badge.inactive {
+      background: linear-gradient(135deg, #6c757d, #495057);
+    }
+    
+    .product-title {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--primary-color);
+      margin-bottom: 12px;
+      background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    
+    .product-description {
+      margin-bottom: 20px;
+      color: #666;
+      flex-grow: 1;
+      min-height: 60px;
+      line-height: 1.6;
+    }
+    
+    .product-price {
+      font-size: 1.8rem;
+      font-weight: 800;
+      color: var(--success-color);
+      margin-bottom: 15px;
+      text-shadow: 0 2px 4px rgba(40, 167, 69, 0.1);
+    }
+    
+    .product-model {
+      font-size: 0.9rem;
+      color: #777;
+      margin-bottom: 8px;
+      font-family: 'Courier New', monospace;
+    }
+    
+    .product-stock {
+      font-size: 0.9rem;
+      color: #666;
+      margin-bottom: 20px;
+      font-weight: 600;
+    }
+    
+    .actions-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    
+    .action-btn {
+      border: none;
+      padding: 12px;
+      border-radius: 8px;
+      font-weight: 600;
+      transition: all 0.3s ease;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      text-decoration: none;
+    }
+    
+    .action-btn.view {
+      background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+      color: white;
+    }
+    
+    .action-btn.edit {
+      background: linear-gradient(135deg, var(--warning-color), #fd7e14);
+      color: white;
+    }
+    
+    .action-btn.delete {
+      background: linear-gradient(135deg, var(--accent-color), #dc3545);
+      color: white;
+    }
+    
+    .action-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
+    }
+    
+    .sell-section {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: auto;
+      padding-top: 20px;
+      border-top: 1px solid rgba(0, 0, 0, 0.1);
+    }
+    
+    .sell-btn {
+      background: linear-gradient(135deg, var(--success-color), #20c997);
+      color: white;
+      border: none;
+      padding: 12px 24px;
+      border-radius: 8px;
+      font-weight: 700;
+      transition: all 0.3s ease;
+      cursor: pointer;
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+    
+    .sell-btn:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(40, 167, 69, 0.3);
+    }
+    
+    .sell-btn:disabled {
+      background: linear-gradient(135deg, #6c757d, #495057);
+      cursor: not-allowed;
+      opacity: 0.6;
+    }
+    
+    /* Modales futuristas */
+    .modal-futurist .modal-content {
+      background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%);
+      border-radius: 20px;
+      border: none;
+      box-shadow: 0 25px 50px rgba(0, 0, 0, 0.2);
+      backdrop-filter: var(--blur-effect);
+    }
+    
+    .modal-futurist .modal-header {
+      background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+      color: white;
+      border-radius: 20px 20px 0 0;
+      border: none;
+      padding: 25px;
+    }
+    
+    .modal-futurist .modal-title {
+      font-weight: 700;
+      font-size: 1.5rem;
+    }
+    
+    .modal-futurist .modal-body {
+      padding: 30px;
+    }
+    
+    .modal-futurist .modal-footer {
+      border: none;
+      padding: 25px;
+      background: rgba(248, 249, 250, 0.8);
+      border-radius: 0 0 20px 20px;
+    }
+    
+    .btn-futurist {
+      border: none;
+      padding: 12px 30px;
+      border-radius: 10px;
+      font-weight: 600;
+      transition: all 0.3s ease;
+      position: relative;
+      overflow: hidden;
+    }
+    
+    .btn-futurist.primary {
+      background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+      color: white;
+    }
+    
+    .btn-futurist.success {
+      background: linear-gradient(135deg, var(--success-color), #20c997);
+      color: white;
+    }
+    
+    .btn-futurist.danger {
+      background: linear-gradient(135deg, var(--accent-color), #dc3545);
+      color: white;
+    }
+    
+    .btn-futurist.secondary {
+      background: linear-gradient(135deg, #6c757d, #495057);
+      color: white;
+    }
+    
+    .btn-futurist:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2);
+    }
+    
+    .product-detail {
+      display: flex;
+      align-items: center;
+      margin-bottom: 15px;
+      padding: 12px;
+      background: rgba(248, 249, 250, 0.5);
+      border-radius: 8px;
+    }
+    
+    .product-detail i {
+      width: 30px;
+      color: var(--primary-color);
+      font-size: 1.2rem;
+    }
+    
+    .no-products {
+      text-align: center;
+      padding: 60px 40px;
+      background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%);
+      border-radius: var(--border-radius);
+      box-shadow: var(--box-shadow);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+    
+    @media (max-width: 768px) {
+      .products-grid {
+        grid-template-columns: 1fr;
+      }
+      
+      .actions-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+<% end %>
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h1 class="text-primary fw-bold">🚀 Nuestros Productos</h1>
+  <div>
+    <%= link_to '<i class="bi bi-plus-circle"></i> Nuevo Producto'.html_safe, new_product_path, class: 'btn btn-success btn-lg me-2' %>
+    <%= link_to '<i class="bi bi-list-check"></i> Ver Órdenes'.html_safe, orders_path, class: 'btn btn-primary btn-lg' %>
+  </div>
+</div>
+
+<% if notice %>
+  <div class="alert alert-success alert-dismissible fade show" role="alert">
+    <i class="bi bi-check-circle-fill me-2"></i><%= notice %>
+    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+  </div>
+<% end %>
+
+<% if alert %>
+  <div class="alert alert-danger alert-dismissible fade show" role="alert">
+    <i class="bi bi-exclamation-triangle-fill me-2"></i><%= alert %>
+    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+  </div>
+<% end %>
+
+<% if @products.empty? %>
+  <div class="no-products">
+    <i class="bi bi-inbox display-1 text-muted mb-3"></i>
+    <h3 class="text-muted">No hay productos registrados</h3>
+    <p class="text-muted mb-4">Comienza agregando tu primer producto</p>
+    <%= link_to '<i class="bi bi-plus-circle"></i> Crear Primer Producto'.html_safe, new_product_path, class: 'btn btn-success btn-lg' %>
+  </div>
+<% else %>
+  <div class="products-grid">
+    <% @products.each do |product| %>
+      <div class="product-card">
+        <!-- Imagen del producto -->
+        <div class="product-image">
+          <% 
+            image_mapping = {
+              'Mouse Inalámbrico Logitech' => 'https://images.unsplash.com/photo-1527814050087-3793815479db?w=400&h=300&fit=crop',
+              'Teclado Mecánico Redragon' => 'https://images.unsplash.com/photo-1541140532154-b024d705b90a?w=400&h=300&fit=crop',
+              'Monitor 24" Samsung' => 'https://images.unsplash.com/photo-1526170375885-4d8ecf77b99f?w=400&h=300&fit=crop',
+              'Parlantes SONY' => 'https://images.unsplash.com/photo-1608043152269-423dbba4e7e1?w=400&h=300&fit=crop',
+              'Monitor FullHD 32"' => 'https://images.unsplash.com/photo-1586210579191-33b45e38fa2c?w=400&h=300&fit=crop'
+            }
+            
+            default_image = 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=400&h=300&fit=crop'
+            image_url = image_mapping[product.name] || default_image
+          %>
+          <img src="<%= image_url %>" alt="<%= product.name %>">
+        </div>
+        
+        <div class="product-badge <%= 'inactive' if product.stock == 0 %>">
+          <i class="bi bi-<%= product.stock > 0 ? 'check' : 'x' %>-circle"></i>
+          <%= product.stock > 0 ? 'ACTIVO' : 'INACTIVO' %>
+        </div>
+        
+        <h3 class="product-title"><%= product.name %></h3>
+        <p class="product-description"><%= product.description %></p>
+        <div class="product-price">$<%= number_with_precision(product.price, precision: 2) %></div>
+        <div class="product-model"><i class="bi bi-tag"></i> Model: <%= product.id %></div>
+        <div class="product-stock"><i class="bi bi-box-seam"></i> Stock: <%= product.stock %> unidades</div>
+        
+        <div class="actions-grid">
+          <button class="action-btn view" data-bs-toggle="modal" data-bs-target="#viewModal<%= product.id %>">
+            <i class="bi bi-eye"></i> Ver
+          </button>
+          <button class="action-btn edit" data-bs-toggle="modal" data-bs-target="#editModal<%= product.id %>">
+            <i class="bi bi-pencil"></i> Editar
+          </button>
+          <button class="action-btn delete" data-bs-toggle="modal" data-bs-target="#deleteModal<%= product.id %>">
+            <i class="bi bi-trash"></i> Eliminar
+          </button>
+          <% if product.stock > 0 %>
+            <button class="action-btn sell" data-bs-toggle="modal" data-bs-target="#sellModal<%= product.id %>" style="background: linear-gradient(135deg, var(--success-color), #20c997); color: white;">
+              <i class="bi bi-cart-check"></i> Vender
+            </button>
+          <% else %>
+            <button class="action-btn" disabled style="background: linear-gradient(135deg, #6c757d, #495057); color: white;">
+              <i class="bi bi-cart-x"></i> Sin Stock
+            </button>
+          <% end %>
+        </div>
+      </div>
+
+      <!-- Modal Ver -->
+      <div class="modal fade modal-futurist" id="viewModal<%= product.id %>" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+          <div class="modal-content">
+            <div class="modal-header">
+              <h5 class="modal-title"><i class="bi bi-eye me-2"></i>Detalles del Producto</h5>
+              <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+              <div class="row">
+                <div class="col-md-6">
+                  <img src="<%= image_url %>" alt="<%= product.name %>" class="img-fluid rounded" style="max-height: 300px; object-fit: cover;">
+                </div>
+                <div class="col-md-6">
+                  <h4 class="text-primary mb-4"><%= product.name %></h4>
+                  
+                  <div class="product-detail">
+                    <i class="bi bi-card-text"></i>
+                    <div>
+                      <strong>Descripción:</strong><br>
+                      <%= product.description %>
+                    </div>
+                  </div>
+                  
+                  <div class="product-detail">
+                    <i class="bi bi-currency-dollar"></i>
+                    <div>
+                      <strong>Precio:</strong><br>
+                      $<%= number_with_precision(product.price, precision: 2) %>
+                    </div>
+                  </div>
+                  
+                  <div class="product-detail">
+                    <i class="bi bi-tag"></i>
+                    <div>
+                      <strong>Modelo:</strong><br>
+                      <%= product.id %>
+                    </div>
+                  </div>
+                  
+                  <div class="product-detail">
+                    <i class="bi bi-box-seam"></i>
+                    <div>
+                      <strong>Stock:</strong><br>
+                      <%= product.stock %> unidades
+                    </div>
+                  </div>
+                  
+                  <div class="product-detail">
+                    <i class="bi bi-circle-fill <%= product.stock > 0 ? 'text-success' : 'text-danger' %>"></i>
+                    <div>
+                      <strong>Estado:</strong><br>
+                      <span class="badge bg-<%= product.stock > 0 ? 'success' : 'danger' %>">
+                        <%= product.stock > 0 ? 'ACTIVO' : 'INACTIVO' %>
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="modal-footer">
+              <button type="button" class="btn btn-futurist secondary" data-bs-dismiss="modal">
+                <i class="bi bi-x-circle"></i> Cerrar
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Modal Editar -->
+      <div class="modal fade modal-futurist" id="editModal<%= product.id %>" tabindex="-1">
+        <div class="modal-dialog">
+          <div class="modal-content">
+            <div class="modal-header">
+              <h5 class="modal-title"><i class="bi bi-pencil me-2"></i>Editar Producto</h5>
+              <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <%= form_with(model: product, local: true) do |form| %>
+              <div class="modal-body">
+                <div class="mb-3">
+                  <%= form.label :name, "Nombre", class: "form-label fw-bold" %>
+                  <%= form.text_field :name, class: "form-control", value: product.name %>
+                </div>
+                <div class="mb-3">
+                  <%= form.label :description, "Descripción", class: "form-label fw-bold" %>
+                  <%= form.text_area :description, class: "form-control", rows: 3, value: product.description %>
+                </div>
+                <div class="mb-3">
+                  <%= form.label :price, "Precio", class: "form-label fw-bold" %>
+                  <%= form.number_field :price, class: "form-control", step: "0.01", value: product.price %>
+                </div>
+                <div class="mb-3">
+                  <%= form.label :stock, "Stock", class: "form-label fw-bold" %>
+                  <%= form.number_field :stock, class: "form-control", value: product.stock %>
+                </div>
+              </div>
+              <div class="modal-footer">
+                <button type="button" class="btn btn-futurist secondary" data-bs-dismiss="modal">
+                  <i class="bi bi-x-circle"></i> Cancelar
+                </button>
+                <%= form.submit "Guardar Cambios", class: "btn btn-futurist primary" %>
+              </div>
+            <% end %>
+          </div>
+        </div>
+      </div>
+
+      <!-- Modal Eliminar -->
+      <div class="modal fade modal-futurist" id="deleteModal<%= product.id %>" tabindex="-1">
+        <div class="modal-dialog">
+          <div class="modal-content">
+            <div class="modal-header">
+              <h5 class="modal-title"><i class="bi bi-trash me-2"></i>Eliminar Producto</h5>
+              <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body text-center">
+              <i class="bi bi-exclamation-triangle display-1 text-danger mb-3"></i>
+              <h4 class="text-danger">¿Estás seguro?</h4>
+              <p class="text-muted">Estás a punto de eliminar el producto: <strong>"<%= product.name %>"</strong></p>
+              <p class="text-warning"><i class="bi bi-warning"></i> Esta acción no se puede deshacer.</p>
+            </div>
+            <div class="modal-footer">
+              <button type="button" class="btn btn-futurist secondary" data-bs-dismiss="modal">
+                <i class="bi bi-x-circle"></i> Cancelar
+              </button>
+              <%= button_to "Eliminar Producto", product, method: :delete, class: "btn btn-futurist danger" %>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Modal Vender CORREGIDO -->
+      <div class="modal fade modal-futurist" id="sellModal<%= product.id %>" tabindex="-1">
+        <div class="modal-dialog">
+          <div class="modal-content">
+            <div class="modal-header">
+              <h5 class="modal-title"><i class="bi bi-cart-check me-2"></i>Vender Producto</h5>
+              <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <%= form_with(url: sell_product_path(product), method: :post, local: true) do |form| %>
+              <div class="modal-body text-center">
+                <i class="bi bi-cart-check display-1 text-success mb-3"></i>
+                <h4 class="text-success">Confirmar Venta</h4>
+                <p>¿Deseas vender 1 unidad de <strong>"<%= product.name %>"</strong>?</p>
+                
+                <div class="card bg-light mb-3">
+                  <div class="card-body">
+                    <h6>Detalles de la venta:</h6>
+                    <p class="mb-1">Precio unitario: <strong>$<%= number_with_precision(product.price, precision: 2) %></strong></p>
+                    <p class="mb-1">Stock actual: <strong><%= product.stock %> unidades</strong></p>
+                    <p class="mb-0">Stock después: <strong><%= product.stock - 1 %> unidades</strong></p>
+                  </div>
+                </div>
+              </div>
+              <div class="modal-footer">
+                <button type="button" class="btn btn-futurist secondary" data-bs-dismiss="modal">
+                  <i class="bi bi-x-circle"></i> Cancelar
+                </button>
+                <%= form.submit "Confirmar Venta", class: "btn btn-futurist success" %>
+              </div>
+            <% end %>
+          </div>
+        </div>
+      </div>
+    <% end %>
+  </div>
+<% end %>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  // Efectos hover mejorados
+  const productCards = document.querySelectorAll('.product-card');
+  productCards.forEach(card => {
+    card.addEventListener('mouseenter', function() {
+      this.style.transform = 'translateY(-8px) scale(1.02)';
+    });
+    
+    card.addEventListener('mouseleave', function() {
+      this.style.transform = 'translateY(0) scale(1)';
+    });
+  });
+
+  // Auto-ocultar alertas
+  const alerts = document.querySelectorAll('.alert');
+  alerts.forEach(alert => {
+    setTimeout(() => {
+      const bsAlert = new bootstrap.Alert(alert);
+      bsAlert.close();
+    }, 5000);
+  });
+
+  // Efectos en botones de modales
+  const modalButtons = document.querySelectorAll('[data-bs-toggle="modal"]');
+  modalButtons.forEach(button => {
+    button.addEventListener('click', function() {
+      this.style.transform = 'scale(0.95)';
+      setTimeout(() => {
+        this.style.transform = 'scale(1)';
+      }, 150);
+    });
+  });
+});
+</script>
